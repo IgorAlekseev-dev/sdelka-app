@@ -12,7 +12,7 @@
 
     <Grid RowDefinitions="Auto, Auto, *">
 
-        <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ -->
+        <!-- 1. Верхняя панель -->
         <Border Grid.Row="0" Padding="20,14" BorderThickness="0,0,0,1" BorderBrush="#F2F1F0">
             <Grid ColumnDefinitions="Auto, *, Auto">
 
@@ -51,7 +51,7 @@
             </Grid>
         </Border>
 
-        <!-- 2. ПОИСКОВАЯ СТРОКА И КАТЕГОРИИ -->
+        <!-- 2. Поисковик и категории -->
         <StackPanel Grid.Row="1" Margin="20,16,20,8" Spacing="14">
 
             <Grid ColumnDefinitions="Auto, *">
@@ -120,7 +120,7 @@
             </ItemsControl>
         </StackPanel>
 
-        <!-- 3. АДАПТИВНАЯ СЕТКА ОБЪЯВЛЕНИЙ -->
+        <!-- 3. Объявления -->
         <ScrollViewer Grid.Row="2" Padding="14,4,14,20">
             <ItemsControl ItemsSource="{Binding Products}">
                 <ItemsControl.ItemsPanel>
