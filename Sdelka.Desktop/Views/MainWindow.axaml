@@ -12,7 +12,7 @@
 
     <Grid RowDefinitions="Auto, Auto, *">
 
-        <!-- 1. Верхняя панель -->
+        <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ -->
         <Border Grid.Row="0" Padding="20,14" BorderThickness="0,0,0,1" BorderBrush="#F2F1F0">
             <Grid ColumnDefinitions="Auto, *, Auto">
 
@@ -24,30 +24,34 @@
                            VerticalAlignment="Center"/>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                        <TextBlock Text="📍" FontSize="13" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding CurrentUser.City}" FontSize="14" Foreground="#000000" VerticalAlignment="Center"/>
-                    </StackPanel>
+                    <TextBlock Text="{Binding CurrentUser.City, StringFormat='г. {0}'}"
+                               FontSize="14"
+                               Foreground="#757575"
+                               VerticalAlignment="Center"/>
 
-                    <Border Background="#F2F1F0" CornerRadius="14" Padding="10,5" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Ellipse Width="14" Height="14" Fill="#FFB021" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding CurrentUser.Balance, StringFormat='{}{0:N0} ₽'}"
-                                       FontSize="14" FontWeight="SemiBold" Foreground="#000000"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Background="#F2F1F0" CornerRadius="14" Padding="12,6" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding CurrentUser.FullName}"
+                    <Border Background="#F2F1F0" CornerRadius="10" Padding="12,6" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentUser.Balance, StringFormat='Баланс: {0:N0} ₽'}"
                                    FontSize="14"
-                                   FontWeight="Medium"
+                                   FontWeight="SemiBold"
                                    Foreground="#000000"/>
                     </Border>
+
+                    <!-- Кнопка смены профиля -->
+                    <Button Click="OnSettingsClick"
+                            Background="#F2F1F0"
+                            Foreground="#000000"
+                            CornerRadius="10"
+                            Padding="12,6"
+                            Cursor="Hand">
+                        <TextBlock Text="{Binding CurrentUser.FullName, StringFormat='Профиль: {0}'}"
+                                   FontSize="14"
+                                   FontWeight="Medium"/>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- 2. Поисковик и категории -->
+        <!-- 2. ПОИСКОВАЯ СТРОКА И КАТЕГОРИИ -->
         <StackPanel Grid.Row="1" Margin="20,16,20,8" Spacing="14">
 
             <Grid ColumnDefinitions="Auto, *">
@@ -116,7 +120,7 @@
             </ItemsControl>
         </StackPanel>
 
-        <!-- 3. Объявления -->
+        <!-- 3. АДАПТИВНАЯ СЕТКА ОБЪЯВЛЕНИЙ -->
         <ScrollViewer Grid.Row="2" Padding="14,4,14,20">
             <ItemsControl ItemsSource="{Binding Products}">
                 <ItemsControl.ItemsPanel>
@@ -132,9 +136,9 @@
 
                                 <Border Height="185" Background="#F2F1F0" CornerRadius="14" ClipToBounds="True">
                                     <Grid>
-                                        <TextBlock Text="📦"
-                                                   FontSize="44"
-                                                   Opacity="0.35"
+                                        <TextBlock Text="Нет фото"
+                                                   FontSize="14"
+                                                   Foreground="#9E9E9E"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"/>
 
@@ -166,9 +170,8 @@
                                                Foreground="#000000"/>
 
                                     <TextBlock FontSize="13" Foreground="#757575">
-                                        <Run Text="📍 "/>
                                         <Run Text="{Binding City}"/>
-                                        <Run Text=" • "/>
+                                        <Run Text=" | "/>
                                         <Run Text="{Binding WeightKg}"/>
                                         <Run Text=" кг"/>
                                     </TextBlock>
