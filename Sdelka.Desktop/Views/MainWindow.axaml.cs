@@ -1,5 +1,6 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Sdelka.Application;
 using Sdelka.Desktop.ViewModels;
 using Sdelka.Domain.Entities;
 
@@ -43,6 +44,33 @@ public partial class MainWindow : Window
         if (vm != null)
         {
             vm.ApplyFilter();
+        }
+    }
+
+    private async void OnSettingsClick(object? sender, RoutedEventArgs e)
+    {
+        MainViewModel? mainVm = this.DataContext as MainViewModel;
+        if (mainVm == null)
+        {
+            return;
+        }
+
+        IDataAccess? dataAccess = mainVm.GetDataAccess();
+        if (dataAccess == null)
+        {
+            return;
+        }
+
+        SettingsViewModel settingsVm = new SettingsViewModel(dataAccess, mainVm.CurrentUser);
+        SettingsWindow window = new SettingsWindow();
+        window.DataContext = settingsVm;
+
+        await window.ShowDialog(this);
+
+        if (settingsVm.SelectedUser != null)
+        {
+            mainVm.CurrentUser = settingsVm.SelectedUser;
+            mainVm.LoadData();
         }
     }
 }

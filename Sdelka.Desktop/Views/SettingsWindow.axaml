@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Sdelka.Desktop.ViewModels"
+        xmlns:entities="using:Sdelka.Domain.Entities"
+        x:Class="Sdelka.Desktop.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="Смена профиля"
+        Width="380" Height="270"
+        CanResize="False"
+        Background="#FFFFFF"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="24" Spacing="16">
+        <TextBlock Text="Выберите профиль" FontSize="18" FontWeight="Bold" Foreground="#000000"/>
+
+        <ComboBox ItemsSource="{Binding Users}"
+                  SelectedItem="{Binding SelectedUser}"
+                  HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="entities:User">
+                    <TextBlock Text="{Binding FullName}"/>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <Border Background="#F2F1F0" CornerRadius="10" Padding="12">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding SelectedUser.City, StringFormat='Город: {0}'}"
+                           FontSize="13" Foreground="#757575"/>
+                <TextBlock Text="{Binding SelectedUser.Role, StringFormat='Роль: {0}'}"
+                           FontSize="13" Foreground="#757575"/>
+                <TextBlock Text="{Binding SelectedUser.Balance, StringFormat='Баланс: {0:N0} ₽'}"
+                           FontSize="16" FontWeight="Bold" Foreground="#000000"/>
+            </StackPanel>
+        </Border>
+
+        <Button Content="Выбрать"
+                Click="OnSelectClick"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Background="#00AAFF"
+                Foreground="#FFFFFF"
+                FontWeight="SemiBold"
+                CornerRadius="10"
+                Padding="12,10"
+                Cursor="Hand"/>
+    </StackPanel>
+</Window>
