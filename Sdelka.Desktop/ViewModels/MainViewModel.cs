@@ -16,6 +16,10 @@ public class MainViewModel : ViewModelBase
     private string searchText = "";
     private User currentUser = new User();
 
+    private string currentUserName = "";
+    private string currentCity = "";
+    private decimal currentBalance = 0;
+
     public ObservableCollection<Category> Categories { get; set; } = new ObservableCollection<Category>();
     public ObservableCollection<Product> Products { get; set; } = new ObservableCollection<Product>();
 
@@ -35,6 +39,24 @@ public class MainViewModel : ViewModelBase
     {
         get { return currentUser; }
         set { SetProperty(ref currentUser, value); }
+    }
+
+    public string CurrentUserName
+    {
+        get { return currentUserName; }
+        set { SetProperty(ref currentUserName, value); }
+    }
+
+    public string CurrentCity
+    {
+        get { return currentCity; }
+        set { SetProperty(ref currentCity, value); }
+    }
+
+    public decimal CurrentBalance
+    {
+        get { return currentBalance; }
+        set { SetProperty(ref currentBalance, value); }
     }
 
     public MainViewModel()
@@ -80,6 +102,10 @@ public class MainViewModel : ViewModelBase
                 CurrentUser = freshUser;
             }
         }
+
+        CurrentUserName = CurrentUser.FullName;
+        CurrentCity = CurrentUser.City;
+        CurrentBalance = CurrentUser.Balance;
 
         ApplyFilter();
     }

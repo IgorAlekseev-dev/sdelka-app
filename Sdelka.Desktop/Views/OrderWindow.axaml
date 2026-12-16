@@ -91,7 +91,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="{Binding CurrentBuyer.Balance, StringFormat='Ваш текущий баланс: {0:N2} ₽'}"
+                <TextBlock Text="{Binding BuyerBalance, StringFormat='Ваш текущий баланс: {0:N2} ₽'}"
                            FontSize="13"
                            Foreground="#757575"/>
 

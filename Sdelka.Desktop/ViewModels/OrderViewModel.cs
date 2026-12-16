@@ -12,6 +12,7 @@ public class OrderViewModel : ViewModelBase
     private DeliveryType selectedDeliveryType;
     private PriceDetails priceDetails;
 
+    private decimal buyerBalance = 0;
     private bool isPickup = true;
     private bool isCourier = false;
     private string errorMessage = "";
@@ -28,6 +29,12 @@ public class OrderViewModel : ViewModelBase
     public User CurrentBuyer
     {
         get { return buyer; }
+    }
+
+    public decimal BuyerBalance
+    {
+        get { return buyerBalance; }
+        set { SetProperty(ref buyerBalance, value); }
     }
 
     public PriceDetails PriceDetails
@@ -109,6 +116,7 @@ public class OrderViewModel : ViewModelBase
         this.ctrl = ctrl;
         this.product = product;
         this.buyer = buyer;
+        this.buyerBalance = buyer.Balance;
         this.selectedDeliveryType = DeliveryType.Pickup;
         this.priceDetails = ctrl.GetPriceCalculation(product, buyer.City, DeliveryType.Pickup);
 
@@ -155,6 +163,7 @@ public class OrderViewModel : ViewModelBase
         {
             IsSuccess = true;
             CanPay = false;
+            BuyerBalance = buyerBalance - priceDetails.TotalAmount;
             SuccessMessage = "Заказ успешно оформлен! Трек-номер: " + result.TrackNumber;
         }
         else
