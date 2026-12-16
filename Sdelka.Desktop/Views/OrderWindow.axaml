@@ -1,0 +1,154 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Sdelka.Desktop.ViewModels"
+        x:Class="Sdelka.Desktop.Views.OrderWindow"
+        x:DataType="vm:OrderViewModel"
+        Title="Оформление безопасной сделки"
+        Width="480" Height="620"
+        MinWidth="380" MinHeight="480"
+        Background="#FFFFFF"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="*, Auto">
+
+        <!-- Основная прокручиваемая часть -->
+        <ScrollViewer Grid.Row="0">
+            <StackPanel Margin="24" Spacing="16">
+
+                <TextBlock Text="Оформление заказа"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           Foreground="#000000"/>
+
+                <!-- Информация о товаре -->
+                <Border Background="#F2F1F0" CornerRadius="12" Padding="14">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{Binding CurrentProduct.Title}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="#000000"
+                                   TextWrapping="Wrap"/>
+
+                        <TextBlock Text="{Binding CurrentProduct.Description}"
+                                   FontSize="13"
+                                   Foreground="#757575"
+                                   TextWrapping="Wrap"/>
+
+                        <TextBlock FontSize="13" Foreground="#757575" Margin="0,4,0,0">
+                            <Run Text="г. "/>
+                            <Run Text="{Binding CurrentProduct.City}"/>
+                            <Run Text=" | Вес: "/>
+                            <Run Text="{Binding CurrentProduct.WeightKg}"/>
+                            <Run Text=" кг"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Выбор способа получения -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Способ получения"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="#000000"/>
+
+                    <RadioButton GroupName="DeliveryGroup"
+                                 IsChecked="{Binding IsPickup}"
+                                 Content="Самовывоз (0 ₽)"
+                                 FontSize="14"
+                                 Foreground="#000000"/>
+
+                    <RadioButton GroupName="DeliveryGroup"
+                                 IsChecked="{Binding IsCourier}"
+                                 Content="Курьерская доставка (по весу и городу)"
+                                 FontSize="14"
+                                 Foreground="#000000"/>
+                </StackPanel>
+
+                <!-- Динамическая смета стоимости -->
+                <Border BorderBrush="#E5E5E5" BorderThickness="1" CornerRadius="12" Padding="14">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Цена товара" FontSize="14" Foreground="#757575"/>
+                            <TextBlock Grid.Column="1" Text="{Binding PriceDetails.ItemPrice, StringFormat='{}{0:N2} ₽'}" FontSize="14" Foreground="#000000"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Доставка" FontSize="14" Foreground="#757575"/>
+                            <TextBlock Grid.Column="1" Text="{Binding PriceDetails.DeliveryFee, StringFormat='{}{0:N2} ₽'}" FontSize="14" Foreground="#000000"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Сбор за безопасность (3%)" FontSize="14" Foreground="#757575"/>
+                            <TextBlock Grid.Column="1" Text="{Binding PriceDetails.EscrowFee, StringFormat='{}{0:N2} ₽'}" FontSize="14" Foreground="#000000"/>
+                        </Grid>
+
+                        <Border Height="1" Background="#F2F1F0" Margin="0,4"/>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Итого к оплате" FontSize="16" FontWeight="Bold" Foreground="#000000"/>
+                            <TextBlock Grid.Column="1" Text="{Binding PriceDetails.TotalAmount, StringFormat='{}{0:N2} ₽'}" FontSize="17" FontWeight="Bold" Foreground="#000000"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding CurrentBuyer.Balance, StringFormat='Ваш текущий баланс: {0:N2} ₽'}"
+                           FontSize="13"
+                           Foreground="#757575"/>
+
+                <!-- Плашка ошибки -->
+                <Border Background="#FFEBEE"
+                        CornerRadius="10"
+                        Padding="12"
+                        IsVisible="{Binding HasError}">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="#C62828"
+                               FontSize="13"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Плашка успеха с трек-номером -->
+                <Border Background="#E8F5E9"
+                        CornerRadius="10"
+                        Padding="12"
+                        IsVisible="{Binding IsSuccess}">
+                    <TextBlock Text="{Binding SuccessMessage}"
+                               Foreground="#2E7D32"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Нижняя панель с кнопками -->
+        <Border Grid.Row="1" Padding="24,14" BorderThickness="0,1,0,0" BorderBrush="#F2F1F0" Background="#FFFFFF">
+            <Grid ColumnDefinitions="*, 12, *">
+                <Button Grid.Column="0"
+                        Content="Закрыть"
+                        Click="OnCancelClick"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#F2F1F0"
+                        Foreground="#000000"
+                        CornerRadius="10"
+                        Padding="12,11"
+                        Cursor="Hand"/>
+
+                <Button Grid.Column="2"
+                        Content="Оплатить безопасно"
+                        Click="OnPayClick"
+                        IsEnabled="{Binding CanPay}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#00AAFF"
+                        Foreground="#FFFFFF"
+                        FontWeight="SemiBold"
+                        CornerRadius="10"
+                        Padding="12,11"
+                        Cursor="Hand"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>
