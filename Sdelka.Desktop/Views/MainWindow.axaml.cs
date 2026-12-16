@@ -73,4 +73,34 @@ public partial class MainWindow : Window
             mainVm.LoadData();
         }
     }
+
+    private async void OnProductClick(object? sender, RoutedEventArgs e)
+    {
+        Button? btn = sender as Button;
+        if (btn == null)
+        {
+            return;
+        }
+
+        Product? product = btn.DataContext as Product;
+        MainViewModel? mainVm = this.DataContext as MainViewModel;
+        if (product == null || mainVm == null)
+        {
+            return;
+        }
+
+        OrderController? orderController = mainVm.GetOrderController();
+        if (orderController == null)
+        {
+            return;
+        }
+
+        OrderViewModel orderVm = new OrderViewModel(orderController, product, mainVm.CurrentUser);
+        OrderWindow orderWindow = new OrderWindow();
+        orderWindow.DataContext = orderVm;
+
+        await orderWindow.ShowDialog(this);
+
+        mainVm.LoadData();
+    }
 }
