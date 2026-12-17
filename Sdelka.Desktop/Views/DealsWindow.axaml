@@ -1,0 +1,208 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Sdelka.Desktop.ViewModels"
+        xmlns:entities="using:Sdelka.Domain.Entities"
+        x:Class="Sdelka.Desktop.Views.DealsWindow"
+        x:DataType="vm:DealsViewModel"
+        Title="Мои заказы и сделки"
+        Width="860" Height="580"
+        MinWidth="640" MinHeight="440"
+        Background="#FFFFFF"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="Auto, *">
+
+        <!-- Шапка окна -->
+        <Border Grid.Row="0" Padding="20,14" BorderThickness="0,0,0,1" BorderBrush="#F2F1F0">
+            <Grid ColumnDefinitions="*, Auto">
+                <TextBlock Grid.Column="0"
+                           Text="Мои заказы и сделки"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="#000000"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding CurrentUser.FullName, StringFormat='Профиль: {0}'}"
+                           FontSize="14"
+                           Foreground="#757575"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Основная адаптивная сетка: слева список, справа детали -->
+        <Grid Grid.Row="1" ColumnDefinitions="300, *" Margin="20" ColumnSpacing="16">
+
+            <!-- левая: Список сделок -->
+            <Border Grid.Column="0" Background="#F2F1F0" CornerRadius="12" Padding="8">
+                <ListBox ItemsSource="{Binding Deals}"
+                         SelectedItem="{Binding SelectedDeal}"
+                         Background="Transparent">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DealItem">
+                            <StackPanel Margin="4,6" Spacing="4">
+                                <TextBlock Text="{Binding ProductTitle}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="#000000"
+                                           TextTrimming="CharacterEllipsis"/>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding TrackNumber}"
+                                               FontSize="12"
+                                               Foreground="#757575"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding RoleLabel}"
+                                               FontSize="12"
+                                               FontWeight="Medium"
+                                               Foreground="#00AAFF"/>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Status}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="#000000"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding TotalAmount, StringFormat='{}{0:N2} ₽'}"
+                                               FontSize="12"
+                                               Foreground="#757575"/>
+                                </Grid>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <!-- правая: Детали, кнопки статусов и история -->
+            <ScrollViewer Grid.Column="1">
+                <StackPanel Spacing="16" IsVisible="{Binding HasSelectedDeal}">
+
+                    <!-- Детали выбранной сделки -->
+                    <Border Background="#F2F1F0" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{Binding SelectedDeal.ProductTitle}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#000000"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="{Binding SelectedDeal.TrackNumber, StringFormat='Трек-номер: {0}'}"
+                                       FontSize="14"
+                                       Foreground="#757575"/>
+
+                            <TextBlock Text="{Binding SelectedDeal.DeliveryType, StringFormat='Способ получения: {0}'}"
+                                       FontSize="14"
+                                       Foreground="#757575"/>
+
+                            <TextBlock Text="{Binding SelectedDeal.TotalAmount, StringFormat='Сумма сделки: {0:N2} ₽'}"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="#000000"/>
+
+                            <TextBlock Text="{Binding SelectedDeal.Status, StringFormat='Текущий статус: {0}'}"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="#00AAFF"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Кнопки управления жизненным циклом -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Управление заказом" FontSize="15" FontWeight="SemiBold" Foreground="#000000"/>
+
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="Отправить заказ"
+                                    Click="OnShipClick"
+                                    IsEnabled="{Binding CanShip}"
+                                    Background="#00AAFF"
+                                    Foreground="#FFFFFF"
+                                    CornerRadius="8"
+                                    Padding="12,8"
+                                    Margin="0,0,8,8"
+                                    Cursor="Hand"/>
+
+                            <Button Content="Отметить доставку"
+                                    Click="OnDeliverClick"
+                                    IsEnabled="{Binding CanDeliver}"
+                                    Background="#00AAFF"
+                                    Foreground="#FFFFFF"
+                                    CornerRadius="8"
+                                    Padding="12,8"
+                                    Margin="0,0,8,8"
+                                    Cursor="Hand"/>
+
+                            <Button Content="Подтвердить получение"
+                                    Click="OnConfirmClick"
+                                    IsEnabled="{Binding CanConfirm}"
+                                    Background="#16A34A"
+                                    Foreground="#FFFFFF"
+                                    FontWeight="SemiBold"
+                                    CornerRadius="8"
+                                    Padding="12,8"
+                                    Margin="0,0,8,8"
+                                    Cursor="Hand"/>
+
+                            <Button Content="Отменить сделку"
+                                    Click="OnCancelClick"
+                                    IsEnabled="{Binding CanCancel}"
+                                    Background="#FFEBEE"
+                                    Foreground="#C62828"
+                                    CornerRadius="8"
+                                    Padding="12,8"
+                                    Margin="0,0,8,8"
+                                    Cursor="Hand"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Сообщение о результате действия -->
+                    <Border Background="#F2F1F0"
+                            CornerRadius="8"
+                            Padding="12"
+                            IsVisible="{Binding HasStatusMessage}">
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   FontSize="13"
+                                   Foreground="#000000"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+
+                    <!-- История изменений статуса -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="История изменения статусов"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#000000"/>
+
+                        <Border BorderBrush="#E5E5E5" BorderThickness="1" CornerRadius="10" Padding="12">
+                            <ItemsControl ItemsSource="{Binding HistoryList}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="entities:DealHistory">
+                                        <Border BorderBrush="#F2F1F0" BorderThickness="0,0,0,1" Padding="0,6">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding Status}"
+                                                           FontSize="14"
+                                                           FontWeight="Medium"
+                                                           Foreground="#000000"/>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding ChangedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm:ss}'}"
+                                                           FontSize="13"
+                                                           Foreground="#757575"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </StackPanel>
+
+                </StackPanel>
+            </ScrollViewer>
+
+        </Grid>
+
+    </Grid>
+</Window>
