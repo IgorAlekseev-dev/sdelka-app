@@ -6,7 +6,7 @@
         x:DataType="vm:MainViewModel"
         Title="Сделка — Безопасные объявления"
         Width="1060" Height="740"
-        MinWidth="460" MinHeight="520"
+        MinWidth="620" MinHeight="520"
         Background="#FFFFFF"
         WindowStartupLocation="CenterScreen">
 
@@ -35,6 +35,16 @@
                                    FontWeight="SemiBold"
                                    Foreground="#000000"/>
                     </Border>
+
+                    <Button Content="Мои заказы"
+                            Click="OnDealsClick"
+                            Background="#F2F1F0"
+                            Foreground="#000000"
+                            FontSize="14"
+                            FontWeight="Medium"
+                            CornerRadius="10"
+                            Padding="12,6"
+                            Cursor="Hand"/>
 
                     <!-- Кнопка смены профиля -->
                     <Button Click="OnSettingsClick"

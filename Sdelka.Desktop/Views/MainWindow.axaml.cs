@@ -103,4 +103,27 @@ public partial class MainWindow : Window
 
         mainVm.LoadData();
     }
+
+    private async void OnDealsClick(object? sender, RoutedEventArgs e)
+    {
+        MainViewModel? mainVm = this.DataContext as MainViewModel;
+        if (mainVm == null)
+        {
+            return;
+        }
+
+        OrderController? orderController = mainVm.GetOrderController();
+        if (orderController == null)
+        {
+            return;
+        }
+
+        DealsViewModel dealsVm = new DealsViewModel(orderController, mainVm.CurrentUser);
+        DealsWindow dealsWindow = new DealsWindow();
+        dealsWindow.DataContext = dealsVm;
+
+        await dealsWindow.ShowDialog(this);
+
+        mainVm.LoadData();
+    }
 }

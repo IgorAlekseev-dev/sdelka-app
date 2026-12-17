@@ -18,6 +18,7 @@ public class SdelkaDbContext : DbContext
     public DbSet<Product> Products { get; set; }
     public DbSet<Deal> Deals { get; set; }
     public DbSet<Transaction> Transactions { get; set; }
+    public DbSet<DealHistory> DealHistories { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -75,5 +76,12 @@ public class SdelkaDbContext : DbContext
         modelBuilder.Entity<Transaction>().Property("Type").HasColumnName("type").HasConversion<string>();
         modelBuilder.Entity<Transaction>().Property("Amount").HasColumnName("amount");
         modelBuilder.Entity<Transaction>().Property("CreatedAt").HasColumnName("created_at");
+
+        modelBuilder.Entity<DealHistory>().ToTable("dealhistory");
+        modelBuilder.Entity<DealHistory>().HasKey("Id");
+        modelBuilder.Entity<DealHistory>().Property("Id").HasColumnName("id");
+        modelBuilder.Entity<DealHistory>().Property("DealId").HasColumnName("deal_id");
+        modelBuilder.Entity<DealHistory>().Property("Status").HasColumnName("status").HasConversion<string>();
+        modelBuilder.Entity<DealHistory>().Property("ChangedAt").HasColumnName("changed_at");
     }
 }
