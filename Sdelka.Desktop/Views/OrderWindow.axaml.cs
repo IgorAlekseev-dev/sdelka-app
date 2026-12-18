@@ -24,4 +24,13 @@ public partial class OrderWindow : Window
     {
         this.Close();
     }
+
+    private void OnSubscribeClick(object? sender, RoutedEventArgs e)
+    {
+        OrderViewModel? vm = this.DataContext as OrderViewModel;
+        if (vm != null)
+        {
+            vm.ToggleSubscription();
+        }
+    }
 }

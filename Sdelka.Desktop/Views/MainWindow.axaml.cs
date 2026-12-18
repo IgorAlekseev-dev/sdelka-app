@@ -1,17 +1,36 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Sdelka.Application;
 using Sdelka.Desktop.ViewModels;
 using Sdelka.Domain.Entities;
+using System;
 
 namespace Sdelka.Desktop.Views;
 
 public partial class MainWindow : Window
 {
+    private DispatcherTimer notificationTimer;
+
     public MainWindow()
     {
         InitializeComponent();
+
+        notificationTimer = new DispatcherTimer();
+        notificationTimer.Interval = TimeSpan.FromSeconds(3);
+        notificationTimer.Tick += OnNotificationTimerTick;
+        notificationTimer.Start();
     }
+
+    private void OnNotificationTimerTick(object? sender, EventArgs e)
+    {
+        MainViewModel? vm = this.DataContext as MainViewModel;
+        if (vm != null)
+        {
+            vm.CheckNewNotifications();
+        }
+    }
+
 
     private void OnAllCategoriesClick(object? sender, RoutedEventArgs e)
     {
@@ -90,12 +109,13 @@ public partial class MainWindow : Window
         }
 
         OrderController? orderController = mainVm.GetOrderController();
-        if (orderController == null)
+        ProductController? productController = mainVm.GetProductController();
+        if (orderController == null || productController == null)
         {
             return;
         }
 
-        OrderViewModel orderVm = new OrderViewModel(orderController, product, mainVm.CurrentUser);
+        OrderViewModel orderVm = new OrderViewModel(orderController, productController, product, mainVm.CurrentUser);
         OrderWindow orderWindow = new OrderWindow();
         orderWindow.DataContext = orderVm;
 
@@ -125,5 +145,45 @@ public partial class MainWindow : Window
         await dealsWindow.ShowDialog(this);
 
         mainVm.LoadData();
+    }
+
+    private async void OnAddProductClick(object? sender, RoutedEventArgs e)
+    {
+        MainViewModel? mainVm = this.DataContext as MainViewModel;
+        if (mainVm == null)
+        {
+            return;
+        }
+
+        IDataAccess? dataAccess = mainVm.GetDataAccess();
+        ProductController? productController = mainVm.GetProductController();
+        if (dataAccess == null || productController == null)
+        {
+            return;
+        }
+
+        AddProductViewModel addVm = new AddProductViewModel(dataAccess, productController, mainVm.CurrentUser);
+        AddProductWindow addWindow = new AddProductWindow();
+        addWindow.DataContext = addVm;
+
+        await addWindow.ShowDialog(this);
+
+        mainVm.LoadData();
+    }
+
+    private void OnDismissNotificationClick(object? sender, RoutedEventArgs e)
+    {
+        Button? btn = sender as Button;
+        if (btn == null)
+        {
+            return;
+        }
+
+        Notification? note = btn.DataContext as Notification;
+        MainViewModel? mainVm = this.DataContext as MainViewModel;
+        if (note != null && mainVm != null)
+        {
+            mainVm.MarkNotificationRead(note);
+        }
     }
 }

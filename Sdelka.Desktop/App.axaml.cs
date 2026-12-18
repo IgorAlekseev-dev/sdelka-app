@@ -1,5 +1,4 @@
-﻿using Avalonia;
-using Avalonia.Controls.ApplicationLifetimes;
+﻿using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Sdelka.Application;
 using Sdelka.Desktop.ViewModels;
@@ -27,10 +26,10 @@ public partial class App : Avalonia.Application
                 connectionString = envConnection;
             }
 
-
             IDataAccess dataAccess = new DataAccess(connectionString);
             OrderController orderController = new OrderController(dataAccess);
-            MainViewModel mainViewModel = new MainViewModel(dataAccess, orderController);
+            ProductController productController = new ProductController(dataAccess);
+            MainViewModel mainViewModel = new MainViewModel(dataAccess, orderController, productController);
 
             MainWindow mainWindow = new MainWindow();
             mainWindow.DataContext = mainViewModel;

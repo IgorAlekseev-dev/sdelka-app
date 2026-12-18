@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Sdelka.Application;
+using Sdelka.Domain.Entities;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using Sdelka.Application;
-using Sdelka.Domain.Entities;
 
 namespace Sdelka.Desktop.ViewModels;
 
@@ -10,6 +10,7 @@ public class MainViewModel : ViewModelBase
 {
     private IDataAccess? dataAccess;
     private OrderController? orderController;
+    private ProductController? productController;
     private List<Product> allProducts = new List<Product>();
     private Guid? selectedCategoryId = null;
 
@@ -19,9 +20,11 @@ public class MainViewModel : ViewModelBase
     private string currentUserName = "";
     private string currentCity = "";
     private decimal currentBalance = 0;
+    private bool hasNotifications = false;
 
     public ObservableCollection<Category> Categories { get; set; } = new ObservableCollection<Category>();
     public ObservableCollection<Product> Products { get; set; } = new ObservableCollection<Product>();
+    public ObservableCollection<Notification> UnreadNotifications { get; set; } = new ObservableCollection<Notification>();
 
     public string SearchText
     {
@@ -59,14 +62,21 @@ public class MainViewModel : ViewModelBase
         set { SetProperty(ref currentBalance, value); }
     }
 
+    public bool HasNotifications
+    {
+        get { return hasNotifications; }
+        set { SetProperty(ref hasNotifications, value); }
+    }
+
     public MainViewModel()
     {
     }
 
-    public MainViewModel(IDataAccess dataAccess, OrderController orderController)
+    public MainViewModel(IDataAccess dataAccess, OrderController orderController, ProductController productController)
     {
         this.dataAccess = dataAccess;
         this.orderController = orderController;
+        this.productController = productController;
         LoadData();
     }
 
@@ -108,6 +118,70 @@ public class MainViewModel : ViewModelBase
         CurrentBalance = CurrentUser.Balance;
 
         ApplyFilter();
+        LoadNotifications();
+    }
+
+    public void LoadNotifications()
+    {
+        UnreadNotifications.Clear();
+
+        if (productController == null || CurrentUser.Id == Guid.Empty)
+        {
+            HasNotifications = false;
+            return;
+        }
+
+        List<Notification> list = productController.GetUnreadNotifications(CurrentUser.Id);
+        foreach (Notification n in list)
+        {
+            UnreadNotifications.Add(n);
+        }
+
+        if (UnreadNotifications.Count > 0)
+        {
+            HasNotifications = true;
+        }
+        else
+        {
+            HasNotifications = false;
+        }
+    }
+
+    public void CheckNewNotifications()
+    {
+        if (productController == null || CurrentUser.Id == Guid.Empty)
+        {
+            return;
+        }
+
+        List<Notification> list = productController.GetUnreadNotifications(CurrentUser.Id);
+
+        if (list.Count != UnreadNotifications.Count)
+        {
+            LoadNotifications();
+
+            if (dataAccess != null && list.Count > 0)
+            {
+                allProducts = dataAccess.GetProducts();
+                ApplyFilter();
+            }
+        }
+    }
+
+    public void MarkNotificationRead(Notification note)
+    {
+        if (productController == null)
+        {
+            return;
+        }
+
+        productController.MarkAsRead(note.Id);
+        UnreadNotifications.Remove(note);
+
+        if (UnreadNotifications.Count == 0)
+        {
+            HasNotifications = false;
+        }
     }
 
     public void SelectCategory(Category? category)
@@ -154,5 +228,10 @@ public class MainViewModel : ViewModelBase
     public OrderController? GetOrderController()
     {
         return orderController;
+    }
+
+    public ProductController? GetProductController()
+    {
+        return productController;
     }
 }

@@ -19,6 +19,8 @@ public class SdelkaDbContext : DbContext
     public DbSet<Deal> Deals { get; set; }
     public DbSet<Transaction> Transactions { get; set; }
     public DbSet<DealHistory> DealHistories { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
+    public DbSet<Subscription> Subscriptions { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -83,5 +85,20 @@ public class SdelkaDbContext : DbContext
         modelBuilder.Entity<DealHistory>().Property("DealId").HasColumnName("deal_id");
         modelBuilder.Entity<DealHistory>().Property("Status").HasColumnName("status").HasConversion<string>();
         modelBuilder.Entity<DealHistory>().Property("ChangedAt").HasColumnName("changed_at");
+
+        modelBuilder.Entity<Notification>().ToTable("notifications");
+        modelBuilder.Entity<Notification>().HasKey("Id");
+        modelBuilder.Entity<Notification>().Property("Id").HasColumnName("id");
+        modelBuilder.Entity<Notification>().Property("UserId").HasColumnName("user_id");
+        modelBuilder.Entity<Notification>().Property("Title").HasColumnName("title");
+        modelBuilder.Entity<Notification>().Property("Message").HasColumnName("message");
+        modelBuilder.Entity<Notification>().Property("IsRead").HasColumnName("is_read");
+        modelBuilder.Entity<Notification>().Property("CreatedAt").HasColumnName("created_at");
+
+        modelBuilder.Entity<Subscription>().ToTable("subscriptions");
+        modelBuilder.Entity<Subscription>().HasKey("Id");
+        modelBuilder.Entity<Subscription>().Property("Id").HasColumnName("id");
+        modelBuilder.Entity<Subscription>().Property("BuyerId").HasColumnName("buyer_id");
+        modelBuilder.Entity<Subscription>().Property("SellerId").HasColumnName("seller_id");
     }
 }

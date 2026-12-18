@@ -7,6 +7,7 @@ namespace Sdelka.Desktop.ViewModels;
 public class OrderViewModel : ViewModelBase
 {
     private OrderController ctrl;
+    private ProductController? productCtrl;
     private Product product;
     private User buyer;
     private DeliveryType selectedDeliveryType;
@@ -20,6 +21,10 @@ public class OrderViewModel : ViewModelBase
     private string successMessage = "";
     private bool isSuccess = false;
     private bool canPay = true;
+
+    private string sellerName = "";
+    private string subscribeButtonText = "Подписаться на продавца";
+    private bool canSubscribe = false;
 
     public Product CurrentProduct
     {
@@ -103,6 +108,24 @@ public class OrderViewModel : ViewModelBase
         set { SetProperty(ref canPay, value); }
     }
 
+    public string SellerName
+    {
+        get { return sellerName; }
+        set { SetProperty(ref sellerName, value); }
+    }
+
+    public string SubscribeButtonText
+    {
+        get { return subscribeButtonText; }
+        set { SetProperty(ref subscribeButtonText, value); }
+    }
+
+    public bool CanSubscribe
+    {
+        get { return canSubscribe; }
+        set { SetProperty(ref canSubscribe, value); }
+    }
+
     public OrderViewModel()
     {
         this.ctrl = null!;
@@ -116,9 +139,42 @@ public class OrderViewModel : ViewModelBase
         this.ctrl = ctrl;
         this.product = product;
         this.buyer = buyer;
+        this.priceDetails = new PriceDetails();
+        InitOrder(ctrl, null, product, buyer);
+    }
+
+    public OrderViewModel(OrderController ctrl, ProductController productCtrl, Product product, User buyer)
+    {
+        this.ctrl = ctrl;
+        this.productCtrl = productCtrl;
+        this.product = product;
+        this.buyer = buyer;
+        this.priceDetails = new PriceDetails();
+        InitOrder(ctrl, productCtrl, product, buyer);
+    }
+
+    private void InitOrder(OrderController ctrl, ProductController? productCtrl, Product product, User buyer)
+    {
+        this.ctrl = ctrl;
+        this.productCtrl = productCtrl;
+        this.product = product;
+        this.buyer = buyer;
         this.buyerBalance = buyer.Balance;
         this.selectedDeliveryType = DeliveryType.Pickup;
         this.priceDetails = ctrl.GetPriceCalculation(product, buyer.City, DeliveryType.Pickup);
+
+        User? seller = ctrl.GetUser(product.SellerId);
+        if (seller != null)
+        {
+            SellerName = seller.FullName;
+        }
+
+        if (productCtrl != null && product.SellerId != buyer.Id)
+        {
+            CanSubscribe = true;
+            bool subscribed = productCtrl.IsSubscribed(buyer.Id, product.SellerId);
+            UpdateSubscribeText(subscribed);
+        }
 
         if (product.Status != ProductStatus.Active)
         {
@@ -131,6 +187,29 @@ public class OrderViewModel : ViewModelBase
             CanPay = false;
             HasError = true;
             ErrorMessage = "Вы являетесь продавцом этого товара.";
+        }
+    }
+
+    public void ToggleSubscription()
+    {
+        if (productCtrl == null)
+        {
+            return;
+        }
+
+        bool subscribed = productCtrl.ToggleSubscription(buyer.Id, product.SellerId);
+        UpdateSubscribeText(subscribed);
+    }
+
+    private void UpdateSubscribeText(bool isSubscribed)
+    {
+        if (isSubscribed == true)
+        {
+            SubscribeButtonText = "Вы подписаны (отписаться)";
+        }
+        else
+        {
+            SubscribeButtonText = "Подписаться на продавца";
         }
     }
 
