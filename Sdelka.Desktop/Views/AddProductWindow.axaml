@@ -1,0 +1,122 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Sdelka.Desktop.ViewModels"
+        xmlns:entities="using:Sdelka.Domain.Entities"
+        x:Class="Sdelka.Desktop.Views.AddProductWindow"
+        x:DataType="vm:AddProductViewModel"
+        Title="Выложить объявление"
+        Width="460" Height="600"
+        MinWidth="380" MinHeight="460"
+        Background="#FFFFFF"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="*, Auto">
+
+        <ScrollViewer Grid.Row="0">
+            <StackPanel Margin="24" Spacing="14">
+
+                <TextBlock Text="Новое объявление"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           Foreground="#000000"/>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Название товара" FontSize="13" Foreground="#757575"/>
+                    <TextBox Text="{Binding Title}"
+                             PlaceholderText="Например, Смартфон или Велосипед"
+                             CornerRadius="10"
+                             Padding="12,10"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Категория" FontSize="13" Foreground="#757575"/>
+                    <ComboBox ItemsSource="{Binding Categories}"
+                              SelectedItem="{Binding SelectedCategory}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="entities:Category">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Описание" FontSize="13" Foreground="#757575"/>
+                    <TextBox Text="{Binding Description}"
+                             PlaceholderText="Опишите состояние, комплектацию..."
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             Height="80"
+                             CornerRadius="10"
+                             Padding="12,10"/>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*, 12, *">
+                    <StackPanel Grid.Column="0" Spacing="6">
+                        <TextBlock Text="Цена (₽)" FontSize="13" Foreground="#757575"/>
+                        <TextBox Text="{Binding PriceText}"
+                                 PlaceholderText="15000"
+                                 CornerRadius="10"
+                                 Padding="12,10"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Spacing="6">
+                        <TextBlock Text="Вес (кг)" FontSize="13" Foreground="#757575"/>
+                        <TextBox Text="{Binding WeightText}"
+                                 PlaceholderText="1.5"
+                                 CornerRadius="10"
+                                 Padding="12,10"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Город отправки" FontSize="13" Foreground="#757575"/>
+                    <TextBox Text="{Binding City}"
+                             PlaceholderText="Москва"
+                             CornerRadius="10"
+                             Padding="12,10"/>
+                </StackPanel>
+
+                <Border Background="#FFEBEE"
+                        CornerRadius="10"
+                        Padding="12"
+                        IsVisible="{Binding HasError}">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="#C62828"
+                               FontSize="13"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="24,14" BorderThickness="0,1,0,0" BorderBrush="#F2F1F0" Background="#FFFFFF">
+            <Grid ColumnDefinitions="*, 12, *">
+                <Button Grid.Column="0"
+                        Content="Отмена"
+                        Click="OnCancelClick"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#F2F1F0"
+                        Foreground="#000000"
+                        CornerRadius="10"
+                        Padding="12,11"
+                        Cursor="Hand"/>
+
+                <Button Grid.Column="2"
+                        Content="Выложить объявление"
+                        Click="OnPublishClick"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#00AAFF"
+                        Foreground="#FFFFFF"
+                        FontWeight="SemiBold"
+                        CornerRadius="10"
+                        Padding="12,11"
+                        Cursor="Hand"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

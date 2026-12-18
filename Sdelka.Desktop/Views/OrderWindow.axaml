@@ -41,6 +41,29 @@
                             <Run Text="{Binding CurrentProduct.WeightKg}"/>
                             <Run Text=" кг"/>
                         </TextBlock>
+
+                        <Border Height="1" Background="#E0DFDD" Margin="0,4"/>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding SellerName, StringFormat='Продавец: {0}'}"
+                                       FontSize="13"
+                                       FontWeight="Medium"
+                                       Foreground="#000000"
+                                       VerticalAlignment="Center"/>
+
+                            <Button Grid.Column="1"
+                                    Content="{Binding SubscribeButtonText}"
+                                    Click="OnSubscribeClick"
+                                    IsVisible="{Binding CanSubscribe}"
+                                    Background="#FFFFFF"
+                                    Foreground="#00AAFF"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    CornerRadius="8"
+                                    Padding="10,5"
+                                    Cursor="Hand"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
 
