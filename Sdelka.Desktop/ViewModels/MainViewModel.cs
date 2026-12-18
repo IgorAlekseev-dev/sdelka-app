@@ -147,6 +147,27 @@ public class MainViewModel : ViewModelBase
         }
     }
 
+    public void CheckNewNotifications()
+    {
+        if (productController == null || CurrentUser.Id == Guid.Empty)
+        {
+            return;
+        }
+
+        List<Notification> list = productController.GetUnreadNotifications(CurrentUser.Id);
+
+        if (list.Count != UnreadNotifications.Count)
+        {
+            LoadNotifications();
+
+            if (dataAccess != null && list.Count > 0)
+            {
+                allProducts = dataAccess.GetProducts();
+                ApplyFilter();
+            }
+        }
+    }
+
     public void MarkNotificationRead(Notification note)
     {
         if (productController == null)

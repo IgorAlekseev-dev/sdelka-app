@@ -1,17 +1,36 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Sdelka.Application;
 using Sdelka.Desktop.ViewModels;
 using Sdelka.Domain.Entities;
+using System;
 
 namespace Sdelka.Desktop.Views;
 
 public partial class MainWindow : Window
 {
+    private DispatcherTimer notificationTimer;
+
     public MainWindow()
     {
         InitializeComponent();
+
+        notificationTimer = new DispatcherTimer();
+        notificationTimer.Interval = TimeSpan.FromSeconds(3);
+        notificationTimer.Tick += OnNotificationTimerTick;
+        notificationTimer.Start();
     }
+
+    private void OnNotificationTimerTick(object? sender, EventArgs e)
+    {
+        MainViewModel? vm = this.DataContext as MainViewModel;
+        if (vm != null)
+        {
+            vm.CheckNewNotifications();
+        }
+    }
+
 
     private void OnAllCategoriesClick(object? sender, RoutedEventArgs e)
     {
