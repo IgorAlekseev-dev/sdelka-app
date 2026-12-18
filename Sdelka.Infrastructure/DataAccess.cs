@@ -128,4 +128,107 @@ public class DataAccess : IDataAccess
             }
         }
     }
+
+    public bool SaveProductWithNotifications(Product product, List<Notification> notifications)
+    {
+        using (var tx = db.Database.BeginTransaction())
+        {
+            try
+            {
+                db.Products.Add(product);
+
+                foreach (Notification n in notifications)
+                {
+                    db.Notifications.Add(n);
+                }
+
+                db.SaveChanges();
+                tx.Commit();
+                return true;
+            }
+            catch
+            {
+                tx.Rollback();
+                return false;
+            }
+        }
+    }
+
+    public bool IsSubscribed(Guid buyerId, Guid sellerId)
+    {
+        List<Subscription> all = db.Subscriptions.ToList();
+        foreach (Subscription s in all)
+        {
+            if (s.BuyerId == buyerId && s.SellerId == sellerId)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void AddSubscription(Subscription subscription)
+    {
+        if (IsSubscribed(subscription.BuyerId, subscription.SellerId) == false)
+        {
+            db.Subscriptions.Add(subscription);
+            db.SaveChanges();
+        }
+    }
+
+    public void RemoveSubscription(Guid buyerId, Guid sellerId)
+    {
+        List<Subscription> all = db.Subscriptions.ToList();
+        foreach (Subscription s in all)
+        {
+            if (s.BuyerId == buyerId && s.SellerId == sellerId)
+            {
+                db.Subscriptions.Remove(s);
+                db.SaveChanges();
+                break;
+            }
+        }
+    }
+
+    public List<Subscription> GetSellerSubscribers(Guid sellerId)
+    {
+        List<Subscription> all = db.Subscriptions.ToList();
+        List<Subscription> result = new List<Subscription>();
+
+        foreach (Subscription s in all)
+        {
+            if (s.SellerId == sellerId)
+            {
+                result.Add(s);
+            }
+        }
+
+        return result;
+    }
+
+    public List<Notification> GetUnreadNotifications(Guid userId)
+    {
+        List<Notification> all = db.Notifications.ToList();
+        List<Notification> result = new List<Notification>();
+
+        foreach (Notification n in all)
+        {
+            if (n.UserId == userId && n.IsRead == false)
+            {
+                result.Add(n);
+            }
+        }
+
+        return result;
+    }
+
+    public void MarkNotificationAsRead(Guid notificationId)
+    {
+        Notification? item = db.Notifications.Find(notificationId);
+        if (item != null)
+        {
+            item.MarkAsRead();
+            db.SaveChanges();
+        }
+    }
 }
