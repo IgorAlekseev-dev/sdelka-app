@@ -46,4 +46,13 @@ public partial class DealsWindow : Window
             vm.CancelSelected();
         }
     }
+
+    private void OnExportPdfClick(object? sender, RoutedEventArgs e)
+    {
+        DealsViewModel? vm = this.DataContext as DealsViewModel;
+        if (vm != null)
+        {
+            vm.ExportWaybillPdf();
+        }
+    }
 }

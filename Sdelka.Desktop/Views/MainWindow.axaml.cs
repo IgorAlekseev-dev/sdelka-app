@@ -133,12 +133,13 @@ public partial class MainWindow : Window
         }
 
         OrderController? orderController = mainVm.GetOrderController();
-        if (orderController == null)
+        IReportService? reportService = mainVm.GetReportService();
+        if (orderController == null || reportService == null)
         {
             return;
         }
 
-        DealsViewModel dealsVm = new DealsViewModel(orderController, mainVm.CurrentUser);
+        DealsViewModel dealsVm = new DealsViewModel(orderController, mainVm.CurrentUser, reportService);
         DealsWindow dealsWindow = new DealsWindow();
         dealsWindow.DataContext = dealsVm;
 

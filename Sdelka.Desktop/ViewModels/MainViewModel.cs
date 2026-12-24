@@ -11,6 +11,7 @@ public class MainViewModel : ViewModelBase
     private IDataAccess? dataAccess;
     private OrderController? orderController;
     private ProductController? productController;
+    private IReportService? reportService;
     private List<Product> allProducts = new List<Product>();
     private Guid? selectedCategoryId = null;
 
@@ -72,11 +73,12 @@ public class MainViewModel : ViewModelBase
     {
     }
 
-    public MainViewModel(IDataAccess dataAccess, OrderController orderController, ProductController productController)
+    public MainViewModel(IDataAccess dataAccess, OrderController orderController, ProductController productController, IReportService reportService)
     {
         this.dataAccess = dataAccess;
         this.orderController = orderController;
         this.productController = productController;
+        this.reportService = reportService;
         LoadData();
     }
 
@@ -233,5 +235,10 @@ public class MainViewModel : ViewModelBase
     public ProductController? GetProductController()
     {
         return productController;
+    }
+
+    public IReportService? GetReportService()
+    {
+        return reportService;
     }
 }
