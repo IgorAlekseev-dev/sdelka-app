@@ -1,5 +1,6 @@
 ﻿using Sdelka.Application;
 using Sdelka.Domain.Entities;
+using Sdelka.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -22,6 +23,9 @@ public class MainViewModel : ViewModelBase
     private string currentCity = "";
     private decimal currentBalance = 0;
     private bool hasNotifications = false;
+    private bool isAdmin = false;
+    private string reportMessage = "";
+    private bool hasReportMessage = false;
 
     public ObservableCollection<Category> Categories { get; set; } = new ObservableCollection<Category>();
     public ObservableCollection<Product> Products { get; set; } = new ObservableCollection<Product>();
@@ -67,6 +71,24 @@ public class MainViewModel : ViewModelBase
     {
         get { return hasNotifications; }
         set { SetProperty(ref hasNotifications, value); }
+    }
+
+    public bool IsAdmin
+    {
+        get { return isAdmin; }
+        set { SetProperty(ref isAdmin, value); }
+    }
+
+    public string ReportMessage
+    {
+        get { return reportMessage; }
+        set { SetProperty(ref reportMessage, value); }
+    }
+
+    public bool HasReportMessage
+    {
+        get { return hasReportMessage; }
+        set { SetProperty(ref hasReportMessage, value); }
     }
 
     public MainViewModel()
@@ -118,6 +140,16 @@ public class MainViewModel : ViewModelBase
         CurrentUserName = CurrentUser.FullName;
         CurrentCity = CurrentUser.City;
         CurrentBalance = CurrentUser.Balance;
+
+        if (CurrentUser.Role == UserRole.Admin)
+        {
+            IsAdmin = true;
+        }
+        else
+        {
+            IsAdmin = false;
+            HasReportMessage = false;
+        }
 
         ApplyFilter();
         LoadNotifications();
@@ -240,5 +272,35 @@ public class MainViewModel : ViewModelBase
     public IReportService? GetReportService()
     {
         return reportService;
+    }
+
+    public void ExportFinancialReportExcel()
+    {
+        if (dataAccess == null || reportService == null)
+        {
+            return;
+        }
+
+        try
+        {
+            List<Deal> allDeals = dataAccess.GetDeals();
+            List<Product> allProducts = dataAccess.GetProducts();
+            List<User> allUsers = dataAccess.GetUsers();
+
+            string path = reportService.CreateFinancialReportExcel(allDeals, allProducts, allUsers);
+            ReportMessage = "Финансовый отчёт сохранён: " + path;
+            HasReportMessage = true;
+        }
+        catch (Exception ex)
+        {
+            ReportMessage = "Ошибка создания Excel-отчёта: " + ex.Message;
+            HasReportMessage = true;
+        }
+    }
+
+    public void HideReportMessage()
+    {
+        HasReportMessage = false;
+        ReportMessage = "";
     }
 }

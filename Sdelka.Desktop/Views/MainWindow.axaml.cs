@@ -187,4 +187,22 @@ public partial class MainWindow : Window
             mainVm.MarkNotificationRead(note);
         }
     }
+
+    private void OnExportExcelClick(object? sender, RoutedEventArgs e)
+    {
+        MainViewModel? mainVm = this.DataContext as MainViewModel;
+        if (mainVm != null)
+        {
+            mainVm.ExportFinancialReportExcel();
+        }
+    }
+
+    private void OnHideReportMessageClick(object? sender, RoutedEventArgs e)
+    {
+        MainViewModel? mainVm = this.DataContext as MainViewModel;
+        if (mainVm != null)
+        {
+            mainVm.HideReportMessage();
+        }
+    }
 }
