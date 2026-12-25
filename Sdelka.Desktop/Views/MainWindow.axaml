@@ -183,8 +183,8 @@
         </StackPanel>
 
         <!-- 3. Объявления -->
-        <ScrollViewer Grid.Row="2" Padding="14,4,14,20">
-            <ItemsControl ItemsSource="{Binding Products}">
+        <ScrollViewer Grid.Row="2" Padding="14,4,14,20" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Products}" HorizontalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel Orientation="Horizontal"/>
