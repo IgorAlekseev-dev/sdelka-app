@@ -8,6 +8,7 @@
         Width="380" Height="270"
         CanResize="False"
         Background="#FFFFFF"
+        Icon="/Assets/sdelka.ico"
         WindowStartupLocation="CenterOwner">
 
     <StackPanel Margin="24" Spacing="16">

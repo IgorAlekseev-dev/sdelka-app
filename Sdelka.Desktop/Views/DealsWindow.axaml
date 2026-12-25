@@ -8,6 +8,7 @@
         Width="860" Height="580"
         MinWidth="640" MinHeight="440"
         Background="#FFFFFF"
+        Icon="/Assets/sdelka.ico"
         WindowStartupLocation="CenterOwner">
 
     <Grid RowDefinitions="Auto, *">
