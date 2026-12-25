@@ -14,6 +14,7 @@ public class Product
     public string City { get; set; } = string.Empty;
     public ProductStatus Status { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string? ImagePath { get; set; } = "";
 
     public void Reserve()
     {

@@ -55,6 +55,7 @@ public class SdelkaDbContext : DbContext
         modelBuilder.Entity<Product>().Property("City").HasColumnName("city");
         modelBuilder.Entity<Product>().Property("Status").HasColumnName("status").HasConversion<string>();
         modelBuilder.Entity<Product>().Property("CreatedAt").HasColumnName("created_at");
+        modelBuilder.Entity<Product>().Property("ImagePath").HasColumnName("image_path");
 
         modelBuilder.Entity<Deal>().ToTable("deals");
         modelBuilder.Entity<Deal>().HasKey("Id");
