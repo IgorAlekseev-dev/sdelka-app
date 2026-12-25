@@ -12,7 +12,7 @@ public class ProductController
         this.dataAccess = dataAccess;
     }
 
-    public string PublishProduct(Guid sellerId, Guid categoryId, string title, string description, decimal price, double weightKg, string city)
+    public string PublishProduct(Guid sellerId, Guid categoryId, string title, string description, decimal price, double weightKg, string city, string imagePath)
     {
         if (string.IsNullOrWhiteSpace(title) == true)
         {
@@ -45,6 +45,7 @@ public class ProductController
         product.City = city.Trim();
         product.Status = ProductStatus.Active;
         product.CreatedAt = DateTime.Now;
+        product.ImagePath = imagePath;
 
         User? seller = dataAccess.GetUserById(sellerId);
         string sellerName = "Продавец";

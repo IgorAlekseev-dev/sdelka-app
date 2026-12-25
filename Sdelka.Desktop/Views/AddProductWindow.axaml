@@ -5,7 +5,7 @@
         x:Class="Sdelka.Desktop.Views.AddProductWindow"
         x:DataType="vm:AddProductViewModel"
         Title="Выложить объявление"
-        Width="460" Height="600"
+        Width="460" Height="660"
         MinWidth="380" MinHeight="460"
         Background="#FFFFFF"
         WindowStartupLocation="CenterOwner">
@@ -76,6 +76,30 @@
                              PlaceholderText="Москва"
                              CornerRadius="10"
                              Padding="12,10"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Фотография товара (необязательно)" FontSize="13" Foreground="#757575"/>
+                    <Grid ColumnDefinitions="Auto, *">
+                        <Button Grid.Column="0"
+                                Content="Выбрать фото"
+                                Click="OnSelectPhotoClick"
+                                Background="#F2F1F0"
+                                Foreground="#000000"
+                                FontSize="13"
+                                FontWeight="Medium"
+                                CornerRadius="8"
+                                Padding="12,8"
+                                Cursor="Hand"/>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding PhotoFileName}"
+                                   FontSize="13"
+                                   Foreground="#757575"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="12,0,0,0"/>
+                    </Grid>
                 </StackPanel>
 
                 <Border Background="#FFEBEE"

@@ -1,8 +1,10 @@
 ﻿using Sdelka.Application;
 using Sdelka.Domain.Entities;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
 
 namespace Sdelka.Desktop.ViewModels;
 
@@ -17,6 +19,8 @@ public class AddProductViewModel : ViewModelBase
     private string priceText = "";
     private string weightText = "";
     private string city = "";
+    private string selectedPhotoPath = "";
+    private string photoFileName = "Файл не выбран";
     private string errorMessage = "";
     private bool hasError = false;
 
@@ -58,6 +62,12 @@ public class AddProductViewModel : ViewModelBase
         set { SetProperty(ref city, value); }
     }
 
+    public string PhotoFileName
+    {
+        get { return photoFileName; }
+        set { SetProperty(ref photoFileName, value); }
+    }
+
     public string ErrorMessage
     {
         get { return errorMessage; }
@@ -90,6 +100,12 @@ public class AddProductViewModel : ViewModelBase
         {
             SelectedCategory = Categories[0];
         }
+    }
+
+    public void SetPhotoPath(string fullPath)
+    {
+        selectedPhotoPath = fullPath;
+        PhotoFileName = Path.GetFileName(fullPath);
     }
 
     public bool Publish()
@@ -129,6 +145,28 @@ public class AddProductViewModel : ViewModelBase
             return false;
         }
 
+        string savedFileName = "";
+        if (string.IsNullOrEmpty(selectedPhotoPath) == false && File.Exists(selectedPhotoPath) == true)
+        {
+            try
+            {
+                string photosFolder = Path.Combine(AppContext.BaseDirectory, "Photos");
+                if (Directory.Exists(photosFolder) == false)
+                {
+                    Directory.CreateDirectory(photosFolder);
+                }
+
+                string ext = Path.GetExtension(selectedPhotoPath);
+                savedFileName = Guid.NewGuid().ToString() + ext;
+                string destPath = Path.Combine(photosFolder, savedFileName);
+                File.Copy(selectedPhotoPath, destPath, true);
+            }
+            catch
+            {
+                savedFileName = "";
+            }
+        }
+
         string error = productCtrl.PublishProduct(
             currentSeller.Id,
             selectedCategory.Id,
@@ -136,7 +174,8 @@ public class AddProductViewModel : ViewModelBase
             description,
             parsedPrice,
             parsedWeight,
-            city
+            city,
+            savedFileName
         );
 
         if (error != "")

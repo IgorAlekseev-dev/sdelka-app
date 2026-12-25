@@ -28,7 +28,7 @@ public class MainViewModel : ViewModelBase
     private bool hasReportMessage = false;
 
     public ObservableCollection<Category> Categories { get; set; } = new ObservableCollection<Category>();
-    public ObservableCollection<Product> Products { get; set; } = new ObservableCollection<Product>();
+    public ObservableCollection<ProductItem> Products { get; set; } = new ObservableCollection<ProductItem>();
     public ObservableCollection<Notification> UnreadNotifications { get; set; } = new ObservableCollection<Notification>();
 
     public string SearchText
@@ -250,7 +250,7 @@ public class MainViewModel : ViewModelBase
                 }
             }
 
-            Products.Add(p);
+            Products.Add(new ProductItem(p));
         }
     }
 
