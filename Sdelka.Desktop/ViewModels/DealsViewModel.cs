@@ -10,6 +10,7 @@ namespace Sdelka.Desktop.ViewModels;
 public class DealsViewModel : ViewModelBase
 {
     private OrderController? ctrl;
+    private IReportService? reportService;
     private User currentUser = new User();
 
     private DealItem? selectedDeal;
@@ -88,10 +89,11 @@ public class DealsViewModel : ViewModelBase
     {
     }
 
-    public DealsViewModel(OrderController ctrl, User currentUser)
+    public DealsViewModel(OrderController ctrl, User currentUser, IReportService reportService)
     {
         this.ctrl = ctrl;
         this.currentUser = currentUser;
+        this.reportService = reportService;
         LoadDeals(null);
     }
 
@@ -265,6 +267,61 @@ public class DealsViewModel : ViewModelBase
         else
         {
             StatusMessage = "Ошибка: " + res.ErrorMessage;
+        }
+    }
+
+    public void ExportWaybillPdf()
+    {
+        if (ctrl == null || reportService == null || selectedDeal == null)
+        {
+            return;
+        }
+
+        Deal? deal = null;
+        List<Deal> allDeals = ctrl.GetAllDeals();
+        foreach (Deal d in allDeals)
+        {
+            if (d.Id == selectedDeal.DealId)
+            {
+                deal = d;
+                break;
+            }
+        }
+
+        if (deal == null)
+        {
+            HasStatusMessage = true;
+            StatusMessage = "Ошибка: сделка не найдена.";
+            return;
+        }
+
+        Product? product = ctrl.GetProduct(deal.ProductId);
+        if (product == null)
+        {
+            HasStatusMessage = true;
+            StatusMessage = "Ошибка: товар не найден.";
+            return;
+        }
+
+        User? buyer = ctrl.GetUser(deal.BuyerId);
+        User? seller = ctrl.GetUser(product.SellerId);
+        if (buyer == null || seller == null)
+        {
+            HasStatusMessage = true;
+            StatusMessage = "Ошибка: покупатель или продавец не найдены.";
+            return;
+        }
+
+        try
+        {
+            string path = reportService.CreateWaybillPdf(deal, product, buyer, seller);
+            HasStatusMessage = true;
+            StatusMessage = "Накладная сохранена: " + path;
+        }
+        catch (Exception ex)
+        {
+            HasStatusMessage = true;
+            StatusMessage = "Ошибка создания PDF: " + ex.Message;
         }
     }
 }

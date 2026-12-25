@@ -29,7 +29,8 @@ public partial class App : Avalonia.Application
             IDataAccess dataAccess = new DataAccess(connectionString);
             OrderController orderController = new OrderController(dataAccess);
             ProductController productController = new ProductController(dataAccess);
-            MainViewModel mainViewModel = new MainViewModel(dataAccess, orderController, productController);
+            IReportService reportService = new ReportService();
+            MainViewModel mainViewModel = new MainViewModel(dataAccess, orderController, productController, reportService);
 
             MainWindow mainWindow = new MainWindow();
             mainWindow.DataContext = mainViewModel;

@@ -38,6 +38,18 @@
                                    Foreground="#000000"/>
                     </Border>
 
+                    <Button Content="Финансовый отчёт (Excel)"
+                            Click="OnExportExcelClick"
+                            IsVisible="{Binding IsAdmin}"
+                            Background="#16A34A"
+                            Foreground="#FFFFFF"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            CornerRadius="10"
+                            Padding="12,6"
+                            Margin="4"
+                            Cursor="Hand"/>
+
                     <Button Content="Выложить объявление"
                             Click="OnAddProductClick"
                             Background="#00AAFF"
@@ -142,6 +154,32 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <Border Background="#E8F5E9"
+                    CornerRadius="10"
+                    Padding="12,8"
+                    IsVisible="{Binding HasReportMessage}">
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding ReportMessage}"
+                               Foreground="#2E7D32"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"/>
+
+                    <Button Grid.Column="1"
+                            Content="Скрыть"
+                            Click="OnHideReportMessageClick"
+                            Background="#FFFFFF"
+                            Foreground="#2E7D32"
+                            FontSize="12"
+                            CornerRadius="8"
+                            Padding="10,4"
+                            Margin="10,0,0,0"
+                            Cursor="Hand"/>
+                </Grid>
+            </Border>
+
         </StackPanel>
 
         <!-- 3. Объявления -->

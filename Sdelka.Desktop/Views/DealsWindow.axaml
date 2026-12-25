@@ -155,6 +155,16 @@
                                     Padding="12,8"
                                     Margin="0,0,8,8"
                                     Cursor="Hand"/>
+
+                            <Button Content="Накладная (PDF)"
+                                    Click="OnExportPdfClick"
+                                    Background="#F2F1F0"
+                                    Foreground="#000000"
+                                    FontWeight="Medium"
+                                    CornerRadius="8"
+                                    Padding="12,8"
+                                    Margin="0,0,8,8"
+                                    Cursor="Hand"/>
                         </WrapPanel>
                     </StackPanel>
 
