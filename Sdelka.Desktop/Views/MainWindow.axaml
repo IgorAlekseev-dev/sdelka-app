@@ -192,7 +192,7 @@
                 </ItemsControl.ItemsPanel>
 
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="entities:Product">
+                    <DataTemplate x:DataType="vm:ProductItem">
                         <Button Click="OnProductClick"
                                 Background="Transparent"
                                 BorderThickness="0"
@@ -207,10 +207,15 @@
                                     <Border Height="180" Background="#F2F1F0" CornerRadius="12" ClipToBounds="True">
                                         <Grid>
                                             <TextBlock Text="Нет фото"
+                                                       IsVisible="{Binding NoPhoto}"
                                                        FontSize="14"
                                                        Foreground="#9E9E9E"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"/>
+
+                                            <Image Source="{Binding Photo}"
+                                                   IsVisible="{Binding HasPhoto}"
+                                                   Stretch="UniformToFill"/>
 
                                             <Border Background="#80000000"
                                                     CornerRadius="6"

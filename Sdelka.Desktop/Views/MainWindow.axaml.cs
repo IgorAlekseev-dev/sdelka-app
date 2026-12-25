@@ -101,12 +101,14 @@ public partial class MainWindow : Window
             return;
         }
 
-        Product? product = btn.DataContext as Product;
+        ProductItem? item = btn.DataContext as ProductItem;
         MainViewModel? mainVm = this.DataContext as MainViewModel;
-        if (product == null || mainVm == null)
+        if (item == null || mainVm == null)
         {
             return;
         }
+
+        Product product = item.Product;
 
         OrderController? orderController = mainVm.GetOrderController();
         ProductController? productController = mainVm.GetProductController();

@@ -29,4 +29,8 @@
     <ProjectReference Include="..\Sdelka.Domain\Sdelka.Domain.csproj" />
     <ProjectReference Include="..\Sdelka.Infrastructure\Sdelka.Infrastructure.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+	 <None Include="Photos\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
