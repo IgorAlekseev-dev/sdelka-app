@@ -5,235 +5,286 @@ namespace Sdelka.Infrastructure;
 
 public class DataAccess : IDataAccess
 {
-    private SdelkaDbContext db;
+    private string connectionString;
 
     public DataAccess(string connectionString)
     {
-        this.db = new SdelkaDbContext(connectionString);
+        this.connectionString = connectionString;
     }
 
     public List<Category> GetCategories()
     {
-        return db.Categories.ToList();
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
+        {
+            return db.Categories.ToList();
+        }
     }
 
     public List<Product> GetProducts()
     {
-        return db.Products.ToList();
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
+        {
+            return db.Products.ToList();
+        }
     }
 
     public List<User> GetUsers()
     {
-        return db.Users.ToList();
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
+        {
+            return db.Users.ToList();
+        }
     }
 
     public User? GetUserById(Guid id)
     {
-        return db.Users.Find(id);
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
+        {
+            return db.Users.Find(id);
+        }
     }
 
     public Product? GetProductById(Guid id)
     {
-        return db.Products.Find(id);
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
+        {
+            return db.Products.Find(id);
+        }
     }
 
     public void UpdateUserBalance(Guid userId, decimal newBalance)
     {
-        User? user = db.Users.Find(userId);
-        if (user != null)
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            user.Balance = newBalance;
-            db.SaveChanges();
+            User? user = db.Users.Find(userId);
+            if (user != null)
+            {
+                user.Balance = newBalance;
+                db.SaveChanges();
+            }
         }
     }
 
     public bool SaveDealTransaction(Deal deal, User buyer, Product product, Transaction transaction, DealHistory history)
     {
-        using (var tx = db.Database.BeginTransaction())
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            try
+            using (var tx = db.Database.BeginTransaction())
             {
-                db.Users.Update(buyer);
-                db.Products.Update(product);
-                db.Deals.Add(deal);
-                db.SaveChanges();
+                try
+                {
+                    db.Users.Update(buyer);
+                    db.Products.Update(product);
+                    db.Deals.Add(deal);
+                    db.SaveChanges();
 
-                db.Transactions.Add(transaction);
-                db.DealHistories.Add(history);
+                    db.Transactions.Add(transaction);
+                    db.DealHistories.Add(history);
+                    db.SaveChanges();
 
-                db.SaveChanges();
-                tx.Commit();
-                return true;
-            }
-            catch
-            {
-                tx.Rollback();
-                db.ChangeTracker.Clear();
-                return false;
+                    tx.Commit();
+                    return true;
+                }
+                catch
+                {
+                    tx.Rollback();
+                    return false;
+                }
             }
         }
     }
 
     public List<Deal> GetDeals()
     {
-        return db.Deals.ToList();
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
+        {
+            return db.Deals.ToList();
+        }
     }
 
     public Deal? GetDealById(Guid id)
     {
-        return db.Deals.Find(id);
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
+        {
+            return db.Deals.Find(id);
+        }
     }
 
     public List<DealHistory> GetDealHistory(Guid dealId)
     {
-        List<DealHistory> all = db.DealHistories.ToList();
-        List<DealHistory> result = new List<DealHistory>();
-
-        foreach (DealHistory item in all)
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            if (item.DealId == dealId)
-            {
-                result.Add(item);
-            }
-        }
+            List<DealHistory> all = db.DealHistories.ToList();
+            List<DealHistory> result = new List<DealHistory>();
 
-        return result;
+            foreach (DealHistory item in all)
+            {
+                if (item.DealId == dealId)
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result;
+        }
     }
 
     public bool UpdateDealStatusTransaction(Deal deal, Product product, DealHistory history, User? userToUpdate, Transaction? transaction)
     {
-        using (var tx = db.Database.BeginTransaction())
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            try
+            using (var tx = db.Database.BeginTransaction())
             {
-                db.Deals.Update(deal);
-                db.Products.Update(product);
-                db.DealHistories.Add(history);
-
-                if (userToUpdate != null)
+                try
                 {
-                    db.Users.Update(userToUpdate);
-                }
+                    db.Deals.Update(deal);
+                    db.Products.Update(product);
+                    db.DealHistories.Add(history);
 
-                if (transaction != null)
+                    if (userToUpdate != null)
+                    {
+                        db.Users.Update(userToUpdate);
+                    }
+
+                    if (transaction != null)
+                    {
+                        db.Transactions.Add(transaction);
+                    }
+
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
+                }
+                catch
                 {
-                    db.Transactions.Add(transaction);
+                    tx.Rollback();
+                    return false;
                 }
-
-                db.SaveChanges();
-                tx.Commit();
-                return true;
-            }
-            catch
-            {
-                tx.Rollback();
-                db.ChangeTracker.Clear();
-                return false;
             }
         }
     }
 
     public bool SaveProductWithNotifications(Product product, List<Notification> notifications)
     {
-        using (var tx = db.Database.BeginTransaction())
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            try
+            using (var tx = db.Database.BeginTransaction())
             {
-                db.Products.Add(product);
-
-                foreach (Notification n in notifications)
+                try
                 {
-                    db.Notifications.Add(n);
-                }
+                    db.Products.Add(product);
 
-                db.SaveChanges();
-                tx.Commit();
-                return true;
-            }
-            catch
-            {
-                tx.Rollback();
-                db.ChangeTracker.Clear();
-                return false;
+                    foreach (Notification n in notifications)
+                    {
+                        db.Notifications.Add(n);
+                    }
+
+                    db.SaveChanges();
+                    tx.Commit();
+                    return true;
+                }
+                catch
+                {
+                    tx.Rollback();
+                    return false;
+                }
             }
         }
     }
 
     public bool IsSubscribed(Guid buyerId, Guid sellerId)
     {
-        List<Subscription> all = db.Subscriptions.ToList();
-        foreach (Subscription s in all)
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            if (s.BuyerId == buyerId && s.SellerId == sellerId)
+            List<Subscription> all = db.Subscriptions.ToList();
+            foreach (Subscription s in all)
             {
-                return true;
+                if (s.BuyerId == buyerId && s.SellerId == sellerId)
+                {
+                    return true;
+                }
             }
+            return false;
         }
-        return false;
     }
 
     public void AddSubscription(Subscription subscription)
     {
         if (IsSubscribed(subscription.BuyerId, subscription.SellerId) == false)
         {
-            db.Subscriptions.Add(subscription);
-            db.SaveChanges();
+            using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
+            {
+                db.Subscriptions.Add(subscription);
+                db.SaveChanges();
+            }
         }
     }
 
     public void RemoveSubscription(Guid buyerId, Guid sellerId)
     {
-        List<Subscription> all = db.Subscriptions.ToList();
-        foreach (Subscription s in all)
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            if (s.BuyerId == buyerId && s.SellerId == sellerId)
+            List<Subscription> all = db.Subscriptions.ToList();
+            foreach (Subscription s in all)
             {
-                db.Subscriptions.Remove(s);
-                db.SaveChanges();
-                break;
+                if (s.BuyerId == buyerId && s.SellerId == sellerId)
+                {
+                    db.Subscriptions.Remove(s);
+                    db.SaveChanges();
+                    break;
+                }
             }
         }
     }
 
     public List<Subscription> GetSellerSubscribers(Guid sellerId)
     {
-        List<Subscription> all = db.Subscriptions.ToList();
-        List<Subscription> result = new List<Subscription>();
-
-        foreach (Subscription s in all)
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            if (s.SellerId == sellerId)
-            {
-                result.Add(s);
-            }
-        }
+            List<Subscription> all = db.Subscriptions.ToList();
+            List<Subscription> result = new List<Subscription>();
 
-        return result;
+            foreach (Subscription s in all)
+            {
+                if (s.SellerId == sellerId)
+                {
+                    result.Add(s);
+                }
+            }
+
+            return result;
+        }
     }
 
     public List<Notification> GetUnreadNotifications(Guid userId)
     {
-        List<Notification> all = db.Notifications.ToList();
-        List<Notification> result = new List<Notification>();
-
-        foreach (Notification n in all)
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            if (n.UserId == userId && n.IsRead == false)
-            {
-                result.Add(n);
-            }
-        }
+            List<Notification> all = db.Notifications.ToList();
+            List<Notification> result = new List<Notification>();
 
-        return result;
+            foreach (Notification n in all)
+            {
+                if (n.UserId == userId && n.IsRead == false)
+                {
+                    result.Add(n);
+                }
+            }
+
+            return result;
+        }
     }
 
     public void MarkNotificationAsRead(Guid notificationId)
     {
-        Notification? item = db.Notifications.Find(notificationId);
-        if (item != null)
+        using (SdelkaDbContext db = new SdelkaDbContext(connectionString))
         {
-            item.MarkAsRead();
-            db.SaveChanges();
+            Notification? item = db.Notifications.Find(notificationId);
+            if (item != null)
+            {
+                item.MarkAsRead();
+                db.SaveChanges();
+            }
         }
     }
 }
