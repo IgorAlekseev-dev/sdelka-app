@@ -118,6 +118,7 @@
                         <WrapPanel Orientation="Horizontal">
                             <Button Content="Отправить заказ"
                                     Click="OnShipClick"
+                                    IsVisible="{Binding SelectedDeal.IsSeller}"
                                     IsEnabled="{Binding CanShip}"
                                     Background="#00AAFF"
                                     Foreground="#FFFFFF"
@@ -128,6 +129,7 @@
 
                             <Button Content="Отметить доставку"
                                     Click="OnDeliverClick"
+                                    IsVisible="{Binding SelectedDeal.IsSeller}"
                                     IsEnabled="{Binding CanDeliver}"
                                     Background="#00AAFF"
                                     Foreground="#FFFFFF"
@@ -138,6 +140,7 @@
 
                             <Button Content="Подтвердить получение"
                                     Click="OnConfirmClick"
+                                    IsVisible="{Binding SelectedDeal.IsBuyer}"
                                     IsEnabled="{Binding CanConfirm}"
                                     Background="#16A34A"
                                     Foreground="#FFFFFF"

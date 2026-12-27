@@ -203,7 +203,7 @@ public class DealsViewModel : ViewModelBase
         }
 
         CanShip = (selectedDeal.IsSeller == true && selectedDeal.Status == DealStatus.PaidHold);
-        CanDeliver = (selectedDeal.Status == DealStatus.Shipped);
+        CanDeliver = (selectedDeal.IsSeller == true && selectedDeal.Status == DealStatus.Shipped);
         CanConfirm = (selectedDeal.IsBuyer == true && selectedDeal.Status == DealStatus.Delivered);
         CanCancel = (selectedDeal.Status != DealStatus.Completed && selectedDeal.Status != DealStatus.Canceled);
     }
