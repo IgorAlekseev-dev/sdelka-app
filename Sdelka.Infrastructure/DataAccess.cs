@@ -56,6 +56,8 @@ public class DataAccess : IDataAccess
                 db.Users.Update(buyer);
                 db.Products.Update(product);
                 db.Deals.Add(deal);
+                db.SaveChanges();
+
                 db.Transactions.Add(transaction);
                 db.DealHistories.Add(history);
 
@@ -66,6 +68,7 @@ public class DataAccess : IDataAccess
             catch
             {
                 tx.Rollback();
+                db.ChangeTracker.Clear();
                 return false;
             }
         }
@@ -124,6 +127,7 @@ public class DataAccess : IDataAccess
             catch
             {
                 tx.Rollback();
+                db.ChangeTracker.Clear();
                 return false;
             }
         }
@@ -149,6 +153,7 @@ public class DataAccess : IDataAccess
             catch
             {
                 tx.Rollback();
+                db.ChangeTracker.Clear();
                 return false;
             }
         }
